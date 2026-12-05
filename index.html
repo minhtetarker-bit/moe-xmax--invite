@@ -2,14 +2,30 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dear Santa - Nothing But Joy | Christmas Invitation</title>
   
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+Myanmar:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
+  <!-- PDF.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
   <style>
+    :root {
+      --bg-dark: #45060d;
+      --bg-red: #8b111e;
+      --env-body: #780c17;
+      --env-flap: #991321;
+      --env-pocket: #630912;
+      --gold: #f3d68b;
+      --gold-deep: #c99b3b;
+      --cream: #fffaf0;
+      --text-dark: #3b080e;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -18,30 +34,27 @@
 
     html, body {
       width: 100%;
-      height: 100%;
-      overflow: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
     }
 
     body {
-      background-color: #5c0811;
-      background-image: radial-gradient(circle at center, #8b111e 0%, #45060d 100%);
+      background: radial-gradient(circle at center, var(--bg-red) 0%, var(--bg-dark) 100%);
       font-family: 'Noto Sans Myanmar', sans-serif;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
       position: relative;
-      padding: 14px 16px;
-      color: #fffaf0;
+      padding: 20px 16px;
+      color: var(--cream);
     }
 
-    /* Desktop Background Image (Opacity 25%) */
+    /* Subtle Background Image Layer (Opacity 25%) */
     .bg-image-layer {
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      background-image: url("desktop%20bg_2.jpg");
+      inset: 0;
+      background-image: url('bg.jpg');
       background-size: cover;
       background-position: center center;
       background-repeat: no-repeat;
@@ -50,20 +63,10 @@
       z-index: 0;
     }
 
-    /* Auto-Switch to Phone Background on Mobile / Portrait Screens */
-    @media (max-width: 768px), (orientation: portrait) {
-      .bg-image-layer {
-        background-image: url("Phone%20bg_3.jpg");
-      }
-    }
-
-    /* Varied Size Falling Snowflakes */
+    /* Falling Snowflakes */
     .snow-container {
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      inset: 0;
       pointer-events: none;
       z-index: 1;
       overflow: hidden;
@@ -71,41 +74,32 @@
 
     .snowflake {
       position: absolute;
-      top: -40px;
-      color: #ffffff;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.75);
       user-select: none;
-      will-change: transform;
-      animation: snowFall linear infinite;
+      animation: fall linear infinite;
     }
 
-    @keyframes snowFall {
-      0% {
-        transform: translate3d(0, 0, 0) rotate(0deg);
-      }
-      50% {
-        transform: translate3d(var(--drift), 52vh, 0) rotate(180deg);
-      }
-      100% {
-        transform: translate3d(calc(var(--drift) * -0.5), 108vh, 0) rotate(360deg);
-      }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
     }
 
-    /* Fixed Stage Container */
+    /* Safe Centering Container (Prevents top/bottom clipping on mobile) */
     .main-container {
       width: 100%;
-      height: 100%;
+      max-width: 440px;
+      margin: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       position: relative;
-      z-index: 10;
+      z-index: 5;
     }
 
     /* Header Title above Envelope */
     .intro-header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: clamp(20px, 5vw, 30px);
       width: 100%;
     }
 
@@ -115,20 +109,20 @@
 
     .intro-script {
       font-family: 'Great Vibes', cursive;
-      font-size: 2.6rem;
+      font-size: clamp(2.2rem, 9vw, 2.8rem);
       color: #ffffff;
       line-height: 1.1;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
     }
 
     .intro-main {
       font-family: 'Playfair Display', serif;
-      font-size: 1.35rem;
-      letter-spacing: 2.5px;
-      color: #f3d68b;
+      font-size: clamp(1.15rem, 5vw, 1.5rem);
+      letter-spacing: clamp(1.5px, 0.8vw, 3px);
+      color: var(--gold);
       font-weight: 700;
       margin-top: 4px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
     }
 
     /* Envelope Wrapper */
@@ -143,82 +137,79 @@
       display: none;
     }
 
-    .envelope {
-      position: relative;
-      width: 320px;
-      height: 214px;
-      background: #780c17;
-      border-radius: 10px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(243, 214, 139, 0.55);
-      transition: transform 0.3s ease;
+    .envelope-btn {
+      background: none;
+      border: none;
+      padding: 0;
       cursor: pointer;
+      outline: none;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
+      display: flex;
+      justify-content: center;
     }
 
-    .envelope:hover {
+    /* Fluid Responsive Envelope */
+    .envelope {
+      position: relative;
+      width: min(84vw, 340px);
+      aspect-ratio: 3 / 2;
+      background: var(--env-body);
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(243, 214, 139, 0.55);
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-btn:hover .envelope {
       transform: translateY(-4px);
     }
 
     .letter-preview {
       position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: 12px;
-      height: 180px;
-      background: #fffaf0;
+      left: 5%;
+      right: 5%;
+      bottom: 6%;
+      height: 84%;
+      background: var(--cream);
       border-radius: 6px;
-      border: 1.5px solid #c99b3b;
+      border: 1.5px solid var(--gold-deep);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 10px;
       text-align: center;
-      color: #3b080e;
+      color: var(--text-dark);
       transition: transform 0.6s ease;
       z-index: 2;
     }
 
     .envelope.open .letter-preview {
-      transform: translateY(-90px);
+      transform: translateY(-45%);
     }
 
     .pocket-left {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      background: #630912;
+      inset: 0;
+      background: var(--env-pocket);
       clip-path: polygon(0 0, 52% 52%, 0 100%);
-      -webkit-clip-path: polygon(0 0, 52% 52%, 0 100%);
       border-radius: 10px;
       z-index: 3;
     }
 
     .pocket-right {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      background: #630912;
+      inset: 0;
+      background: var(--env-pocket);
       clip-path: polygon(100% 0, 48% 52%, 100% 100%);
-      -webkit-clip-path: polygon(100% 0, 48% 52%, 100% 100%);
       border-radius: 10px;
       z-index: 3;
     }
 
     .pocket-bottom {
       position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      inset: 0;
       background: linear-gradient(180deg, #750b16 0%, #57070f 100%);
       clip-path: polygon(0 100%, 50% 48%, 100% 100%);
-      -webkit-clip-path: polygon(0 100%, 50% 48%, 100% 100%);
       border-radius: 0 0 10px 10px;
       z-index: 4;
       border-top: 1px solid rgba(243, 214, 139, 0.35);
@@ -229,10 +220,9 @@
       top: 0;
       left: 0;
       width: 100%;
-      height: 122px;
-      background: linear-gradient(180deg, #a61726 0%, #991321 100%);
+      height: 57%;
+      background: linear-gradient(180deg, #a61726 0%, var(--env-flap) 100%);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
-      -webkit-clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top center;
       transition: transform 0.55s ease;
       z-index: 5;
@@ -246,11 +236,11 @@
 
     .wax-seal {
       position: absolute;
-      top: 88px;
+      top: 41%;
       left: 50%;
-      margin-left: -28px;
-      width: 56px;
-      height: 56px;
+      transform: translateX(-50%);
+      width: clamp(48px, 15vw, 58px);
+      height: clamp(48px, 15vw, 58px);
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #ffe8a3, #c9962c 70%, #8c6211 100%);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 0 0 2.5px rgba(255, 248, 220, 0.55);
@@ -260,7 +250,7 @@
       z-index: 6;
       font-family: 'Playfair Display', serif;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: clamp(0.75rem, 2.5vw, 0.85rem);
       color: #4a070e;
       letter-spacing: 1px;
       animation: pulseSeal 2s infinite;
@@ -276,30 +266,28 @@
     }
 
     .tap-hint {
-      margin-top: 20px;
+      margin-top: 22px;
       font-family: 'Noto Sans Myanmar', sans-serif;
-      font-size: 0.92rem;
+      font-size: clamp(0.85rem, 3.6vw, 0.95rem);
       font-weight: 600;
-      color: #f3d68b;
-      background: rgba(35, 3, 7, 0.75);
-      padding: 11px 24px;
+      color: var(--gold);
+      background: rgba(35, 3, 7, 0.72);
+      padding: 11px 22px;
       border-radius: 30px;
       border: 1px solid rgba(243, 214, 139, 0.6);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
+      min-height: 44px;
     }
 
-    /* Fixed Fit-to-Screen Invitation Card */
+    /* Exact PDF Invitation Reveal Container */
     .invitation-reveal {
       display: none;
       width: 100%;
-      height: 100%;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       animation: cardPopUp 0.6s ease forwards;
+      padding-bottom: 12px;
     }
 
     .invitation-reveal.show {
@@ -307,65 +295,62 @@
     }
 
     @keyframes cardPopUp {
-      0% { opacity: 0; transform: scale(0.92); }
-      100% { opacity: 1; transform: scale(1); }
+      0% { opacity: 0; transform: translateY(35px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .pdf-frame {
+      width: 100%;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8), 0 0 0 2px #f3d68b;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--gold);
       background: #5c0811;
       display: flex;
       align-items: center;
       justify-content: center;
-      max-width: 100%;
-      text-align: center;
     }
 
     .pdf-frame canvas {
       display: block;
+      width: 100%;
+      height: auto;
     }
 
     .pdf-frame iframe {
       display: block;
-      width: 340px;
-      max-width: 92vw;
-      height: 75vh;
+      width: 100%;
+      height: 70dvh;
       border: none;
     }
 
     .loading-text {
-      color: #f3d68b;
+      color: var(--gold);
       font-size: 0.9rem;
-      line-height: 1.6;
-      padding: 40px 24px;
+      padding: 60px 20px;
     }
 
     .action-bar {
-      margin-top: 12px;
-      display: flex;
-      gap: 8px;
-      justify-content: center;
+      margin-top: 14px;
       width: 100%;
-      max-width: 440px;
-      flex-shrink: 0;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
     .btn-gold, .btn-outline {
-      flex: 1 1 0;
-      height: 42px;
+      flex: 1 1 auto;
+      min-width: 140px;
+      min-height: 44px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 0 12px;
+      padding: 10px 16px;
       border-radius: 25px;
       font-family: 'Noto Sans Myanmar', sans-serif;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       cursor: pointer;
-      white-space: nowrap;
-      user-select: none;
     }
 
     .btn-gold {
@@ -377,27 +362,19 @@
     }
 
     .btn-outline {
-      background: rgba(35, 3, 7, 0.78);
-      color: #f3d68b;
+      background: rgba(35, 3, 7, 0.75);
+      color: var(--gold);
       font-weight: 600;
       border: 1px solid rgba(243, 214, 139, 0.6);
-    }
-
-    @media (max-width: 360px) {
-      .intro-script { font-size: 2.2rem; }
-      .intro-main { font-size: 1.15rem; letter-spacing: 1.5px; }
-      .envelope { width: 280px; height: 186px; }
-      .flap { height: 106px; }
-      .wax-seal { top: 76px; width: 50px; height: 50px; margin-left: -25px; font-size: 0.78rem; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Background Image Layer -->
+  <!-- 25% Opacity Background Image -->
   <div class="bg-image-layer"></div>
 
-  <!-- Varied-Size Falling Snowflakes -->
+  <!-- Falling Snowflakes -->
   <div class="snow-container" id="snow"></div>
 
   <div class="main-container">
@@ -409,22 +386,24 @@
 
     <!-- Interactive Envelope -->
     <div class="envelope-stage" id="envelopeStage">
-      <div class="envelope" id="envelope" onclick="openEnvelope()" role="button" tabindex="0">
-        <div class="flap"></div>
-        <div class="letter-preview">
-          <span style="font-size:0.7rem; color:#9e6d1b; font-weight:700;">CHRISTMAS INVITATION</span>
-          <strong style="font-size:0.95rem; margin-top:4px;">Dear Santa - Nothing But Joy</strong>
-          <span style="font-size:0.75rem; margin-top:4px;">25th Dec 2026</span>
+      <button type="button" class="envelope-btn" id="openBtn1" aria-label="Open Invitation">
+        <div class="envelope" id="envelope">
+          <div class="flap"></div>
+          <div class="letter-preview">
+            <span style="font-size:0.7rem; color:#9e6d1b; font-weight:700;">CHRISTMAS INVITATION</span>
+            <strong style="font-size:0.95rem; margin-top:4px;">Dear Santa - Nothing But Joy</strong>
+            <span style="font-size:0.75rem; margin-top:4px;">25th Dec 2026</span>
+          </div>
+          <div class="pocket-left"></div>
+          <div class="pocket-right"></div>
+          <div class="pocket-bottom"></div>
+          <div class="wax-seal">MOE</div>
         </div>
-        <div class="pocket-left"></div>
-        <div class="pocket-right"></div>
-        <div class="pocket-bottom"></div>
-        <div class="wax-seal">MOE</div>
-      </div>
-      <div class="tap-hint" onclick="openEnvelope()" role="button" tabindex="0">စာအိတ်ဖွင့်ရန် နှိပ်ပါ (Tap to Open)</div>
+      </button>
+      <button type="button" class="tap-hint" id="openBtn2">စာအိတ်ဖွင့်ရန် နှိပ်ပါ (Tap to Open)</button>
     </div>
 
-    <!-- Fixed Fit-to-Screen PDF Invitation -->
+    <!-- Exact PDF Invitation Revealed -->
     <div class="invitation-reveal" id="invitationReveal">
       <div class="pdf-frame" id="pdfFrame">
         <div class="loading-text" id="pdfLoading">ဖိတ်စာဖွင့်နေပါသည်...</div>
@@ -432,155 +411,89 @@
       </div>
 
       <div class="action-bar">
-        <a href="Christmas%20Invitation_3.pdf" download="Christmas Invitation_3.pdf" target="_blank" class="btn-gold">PDF Download ဆွဲရန်</a>
-        <div class="btn-outline" onclick="closeEnvelope()" role="button" tabindex="0">စာအိတ်ပြန်ပိတ်ရန်</div>
+        <a href="Christmas Invitation.pdf" download="Christmas Invitation.pdf" target="_blank" class="btn-gold">PDF ဖိုင် Download ဆွဲရန်</a>
+        <button type="button" class="btn-outline" id="closeBtn">စာအိတ်ပြန်ပိတ်ရန်</button>
       </div>
     </div>
   </div>
 
   <script>
-    var isOpened = false;
+    // 1. Snowfall Effect
+    const snowContainer = document.getElementById("snow");
+    const flakes = ["❄", "❅", "❆", "•"];
+    for (let i = 0; i < 26; i++) {
+      const span = document.createElement("span");
+      span.className = "snowflake";
+      span.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+      span.style.left = Math.random() * 100 + "vw";
+      span.style.fontSize = (Math.random() * 10 + 10) + "px";
+      span.style.animationDuration = (Math.random() * 6 + 6) + "s";
+      span.style.animationDelay = (Math.random() * 5) + "s";
+      snowContainer.appendChild(span);
+    }
+
+    // 2. Render Exact PDF onto High-Resolution Canvas
+    const pdfUrl = "Christmas Invitation.pdf";
+
+    async function renderPdf() {
+      const canvas = document.getElementById("pdfCanvas");
+      const loading = document.getElementById("pdfLoading");
+      const frame = document.getElementById("pdfFrame");
+
+      try {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const loadingTask = pdfjsLib.getDocument(encodeURI(pdfUrl));
+        const pdf = await loadingTask.promise;
+        const page = await pdf.getPage(1);
+
+        const scale = 2.0;
+        const viewport = page.getViewport({ scale: scale });
+        const context = canvas.getContext("2d");
+
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        await page.render({
+          canvasContext: context,
+          viewport: viewport
+        }).promise;
+
+        loading.style.display = "none";
+        canvas.style.display = "block";
+      } catch (err) {
+        frame.innerHTML = '<iframe src="' + encodeURI(pdfUrl) + '#toolbar=0&navpanes=0"></iframe>';
+      }
+    }
+
+    renderPdf();
+
+    // 3. Envelope Open / Close Controls
+    const envelope = document.getElementById("envelope");
+    const stage = document.getElementById("envelopeStage");
+    const header = document.getElementById("introHeader");
+    const reveal = document.getElementById("invitationReveal");
 
     function openEnvelope() {
-      if (isOpened) return;
-      isOpened = true;
-
-      var envelope = document.getElementById("envelope");
-      var stage = document.getElementById("envelopeStage");
-      var header = document.getElementById("introHeader");
-      var reveal = document.getElementById("invitationReveal");
-
       envelope.classList.add("open");
       setTimeout(function() {
         stage.classList.add("opened-hide");
         header.classList.add("hidden");
         reveal.classList.add("show");
-        fitCanvasToScreen();
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }, 600);
     }
 
     function closeEnvelope() {
-      isOpened = false;
-      var envelope = document.getElementById("envelope");
-      var stage = document.getElementById("envelopeStage");
-      var header = document.getElementById("introHeader");
-      var reveal = document.getElementById("invitationReveal");
-
       reveal.classList.remove("show");
       stage.classList.remove("opened-hide");
       header.classList.remove("hidden");
       envelope.classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Multi-Size Snowfall Generator
-    var snowContainer = document.getElementById("snow");
-    var flakes = ["❄", "❅", "❆", "•"];
-    for (var i = 0; i < 36; i++) {
-      var span = document.createElement("span");
-      span.className = "snowflake";
-      span.textContent = flakes[Math.floor(Math.random() * flakes.length)];
-
-      var tier = Math.random();
-      var size, opacity, duration;
-
-      if (tier < 0.45) {
-        size = Math.random() * 5 + 6;
-        opacity = Math.random() * 0.25 + 0.35;
-        duration = Math.random() * 5 + 11;
-      } else if (tier < 0.8) {
-        size = Math.random() * 6 + 14;
-        opacity = Math.random() * 0.2 + 0.65;
-        duration = Math.random() * 4 + 8;
-      } else {
-        size = Math.random() * 10 + 24;
-        opacity = Math.random() * 0.15 + 0.85;
-        duration = Math.random() * 3 + 6;
-        span.style.textShadow = "0 0 8px rgba(255, 255, 255, 0.5)";
-      }
-
-      var drift = (Math.random() - 0.5) * 90;
-
-      span.style.left = Math.random() * 100 + "vw";
-      span.style.fontSize = size.toFixed(1) + "px";
-      span.style.opacity = opacity.toFixed(2);
-      span.style.setProperty("--drift", drift.toFixed(0) + "px");
-      span.style.animationDuration = duration.toFixed(1) + "s";
-      span.style.animationDelay = (Math.random() * 6).toFixed(1) + "s";
-      snowContainer.appendChild(span);
-    }
-
-    // PDF.js Loader & Renderer with 4-second fast fallback
-    var pdfUrl = "Christmas Invitation_3.pdf";
-    var pdfDone = false;
-
-    function fitCanvasToScreen() {
-      var canvas = document.getElementById("pdfCanvas");
-      if (!canvas || canvas.style.display === "none") return;
-
-      var aspect = canvas.width / canvas.height;
-      var maxW = Math.min(window.innerWidth - 32, 460);
-      var maxH = window.innerHeight - 96;
-
-      var drawW = maxW;
-      var drawH = drawW / aspect;
-
-      if (drawH > maxH) {
-        drawH = maxH;
-        drawW = drawH * aspect;
-      }
-
-      canvas.style.width = Math.floor(drawW) + "px";
-      canvas.style.height = Math.floor(drawH) + "px";
-    }
-
-    function fallbackIframe() {
-      if (pdfDone) return;
-      pdfDone = true;
-      document.getElementById("pdfFrame").innerHTML =
-        '<iframe src="' + encodeURI(pdfUrl) + '#toolbar=0&navpanes=0"></iframe>';
-    }
-
-    function renderPdf() {
-      var canvas = document.getElementById("pdfCanvas");
-      var loading = document.getElementById("pdfLoading");
-
-      try {
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
-        pdfjsLib.getDocument(encodeURI(pdfUrl)).promise.then(function(pdf) {
-          return pdf.getPage(1);
-        }).then(function(page) {
-          var viewport = page.getViewport({ scale: 2.8 });
-          var context = canvas.getContext("2d");
-          canvas.height = viewport.height;
-          canvas.width = viewport.width;
-
-          return page.render({
-            canvasContext: context,
-            viewport: viewport
-          }).promise;
-        }).then(function() {
-          pdfDone = true;
-          loading.style.display = "none";
-          canvas.style.display = "block";
-          fitCanvasToScreen();
-        }).catch(function() {
-          fallbackIframe();
-        });
-      } catch (e) {
-        fallbackIframe();
-      }
-    }
-
-    var pdfScript = document.createElement("script");
-    pdfScript.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-    pdfScript.onload = renderPdf;
-    pdfScript.onerror = fallbackIframe;
-    document.body.appendChild(pdfScript);
-
-    setTimeout(fallbackIframe, 4000);
-    window.addEventListener("resize", fitCanvasToScreen);
+    document.getElementById("openBtn1").addEventListener("click", openEnvelope);
+    document.getElementById("openBtn2").addEventListener("click", openEnvelope);
+    document.getElementById("closeBtn").addEventListener("click", closeEnvelope);
   </script>
 </body>
 </html>
